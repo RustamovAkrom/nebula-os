@@ -1,0 +1,238 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.modal {
+    background: linear-gradient(135deg, #0a0a0a, #0f0f0f);
+    border: 1px solid rgba(31, 41, 55, 0.5);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 28rem;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.3s ease-out;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: #1f2937;
+        border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #4b5563;
+        border-radius: 3px;
+    }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+
+    .title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #f3f4f6;
+
+        .iconWrapper {
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            background: rgba(34, 211, 238, 0.1);
+        }
+    }
+
+    .closeBtn {
+        padding: 0.5rem;
+        background: transparent;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #6b7280;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #f3f4f6;
+        }
+    }
+}
+
+.input {
+    width: 100%;
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #f3f4f6;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+
+    &:focus {
+        outline: none;
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.1);
+    }
+
+    &::placeholder {
+        color: #6b7280;
+    }
+}
+
+.checkboxLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: #9ca3af;
+
+    input {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 0.25rem;
+        border-color: #4b5563;
+        accent-color: #22d3ee;
+    }
+}
+
+.sectionTitle {
+    font-size: 0.875rem;
+    color: #9ca3af;
+    margin-bottom: 0.75rem;
+}
+
+.searchWrapper {
+    position: relative;
+    margin-bottom: 0.75rem;
+
+    .searchIcon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+    }
+
+    .searchInput {
+        width: 100%;
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 0.75rem;
+        padding: 0.625rem 0.75rem 0.625rem 2.25rem;
+        color: #f3f4f6;
+        font-size: 0.875rem;
+
+        &:focus {
+            outline: none;
+            border-color: #22d3ee;
+        }
+    }
+}
+
+.usersList {
+    max-height: 16rem;
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+    border-radius: 0.75rem;
+    background: #0f0f0f;
+    padding: 0.25rem;
+}
+
+.userItem {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+        background: #1f2937;
+    }
+
+    input {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 0.25rem;
+        accent-color: #22d3ee;
+    }
+
+    .userInfo {
+        flex: 1;
+
+        .userName {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #f3f4f6;
+        }
+
+        .userEmail {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+    }
+}
+
+.submitBtn {
+    width: 100%;
+    background: linear-gradient(135deg, #22d3ee, #a855f7);
+    border: none;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover:not(:disabled) {
+        transform: scale(1.02);
+        filter: brightness(1.05);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

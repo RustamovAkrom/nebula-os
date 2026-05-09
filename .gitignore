@@ -1,0 +1,7 @@
+__pycache__/
+node_modules/
+ADMIN_GUIDE.md
+DEPLOYMENT_GUIDE.md
+LAUNCH_GUIDE.md
+QUICK_REFERENCE.md
+REFACTOR_SUMMARY.md

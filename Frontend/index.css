@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   GALACTIC MINIMALISM - Color Palette
+   ============================================================================ */
+
+:root {
+  /* Deep black background */
+  --color-black: #050505;
+  --color-black-lighter: #0a0a0a;
+  --color-black-lightest: #151515;
+
+  /* Neon cyan accents */
+  --color-cyan: #00d9ff;
+  --color-cyan-light: #33e5ff;
+  --color-cyan-dark: #00a8cc;
+
+  /* Complementary colors */
+  --color-purple: #7c3aed;
+  --color-magenta: #d946ef;
+  --color-white: #ffffff;
+  --color-gray: #9ca3af;
+  --color-gray-dark: #4b5563;
+
+  /* Status colors */
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  background-color: var(--color-black);
+}
+
+/* ============================================================================
+   STARDUST BACKGROUND EFFECT
+   ============================================================================ */
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(20px, -20px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Stardust background */
+.stardust {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.stardust::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #00d9ff, rgba(0, 217, 255, 0.2)),
+    radial-gradient(2px 2px at 60px 70px, #7c3aed, rgba(124, 58, 237, 0.2)),
+    radial-gradient(1px 1px at 50px 50px, #d946ef, rgba(217, 70, 239, 0.2)),
+    radial-gradient(1px 1px at 130px 80px, #00d9ff, rgba(0, 217, 255, 0.2));
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  animation: drift 20s ease-in-out infinite;
+  opacity: 0.5;
+}
+
+/* Animated gradient glow */
+.glow-gradient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse 80% 80% at 50% 50%,
+    rgba(0, 217, 255, 0.1) 0%,
+    rgba(124, 58, 237, 0.05) 50%,
+    rgba(5, 5, 5, 1) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================================
+   GLASSMORPHISM EFFECT
+   ============================================================================ */
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 217, 255, 0.1);
+  border-radius: 12px;
+}
+
+.glass-effect-hover {
+  @apply glass-effect transition-all duration-300 hover:bg-opacity-10 hover:border-opacity-30;
+}
+
+/* ============================================================================
+   CUSTOM SCROLLBAR
+   ============================================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 217, 255, 0.3);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 217, 255, 0.6);
+}
+
+/* ============================================================================
+   TAILWIND OVERRIDES - GALACTIC THEME
+   ============================================================================ */
+
+@layer components {
+  /* Buttons */
+  .btn-cyan {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-300;
+    background-color: var(--color-cyan);
+    color: var(--color-black);
+  }
+
+  .btn-cyan:hover {
+    background-color: var(--color-cyan-light);
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+  }
+
+  .btn-cyan-outline {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-300;
+    border: 2px solid var(--color-cyan);
+    color: var(--color-cyan);
+    background-color: transparent;
+  }
+
+  .btn-cyan-outline:hover {
+    background-color: rgba(0, 217, 255, 0.1);
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+  }
+
+  /* Card with glass effect */
+  .card-glass {
+    @apply glass-effect p-6 rounded-lg;
+  }
+
+  .card-glass-hover {
+    @apply glass-effect-hover p-6 rounded-lg;
+  }
+
+  /* Input fields with glow */
+  .input-glow {
+    @apply w-full px-4 py-3 rounded-lg bg-opacity-5 border border-opacity-20 text-white;
+    background-color: rgba(0, 217, 255, 0.05);
+    border-color: rgba(0, 217, 255, 0.2);
+    color: var(--color-white);
+    transition: all 0.3s ease;
+  }
+
+  .input-glow::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .input-glow:focus {
+    outline: none;
+    background-color: rgba(0, 217, 255, 0.1);
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+  }
+
+  /* Badge - online/offline */
+  .badge-online {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+  }
+
+  .badge-offline {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+    background-color: rgba(75, 85, 99, 0.2);
+    color: var(--color-gray);
+    border: 1px solid var(--color-gray-dark);
+  }
+
+  /* Message bubble */
+  .message-bubble {
+    @apply rounded-lg px-4 py-2 max-w-xs break-words;
+  }
+
+  .message-bubble-sent {
+    @apply message-bubble glass-effect text-cyan;
+    background-color: rgba(0, 217, 255, 0.1);
+    border-color: rgba(0, 217, 255, 0.3);
+  }
+
+  .message-bubble-received {
+    @apply message-bubble;
+    background-color: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+  }
+
+  /* Typing indicator animation */
+  .typing-indicator {
+    @apply flex gap-1;
+  }
+
+  .typing-dot {
+    @apply w-2 h-2 rounded-full;
+    background-color: var(--color-cyan);
+    animation: typingAnimation 1.4s infinite;
+  }
+
+  .typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes typingAnimation {
+    0%, 60%, 100% {
+      opacity: 0.5;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-10px);
+    }
+  }
+
+  /* Loading spinner */
+  .spinner {
+    @apply inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0, 217, 255, 0.2);
+    border-top-color: var(--color-cyan);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* ============================================================================
+   FRAMER MOTION INTEGRATION
+   ============================================================================ */
+
+/* Smooth page transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.page-exit {
+  opacity: 1;
+}
+
+/* Smooth component fade in */
+.component-fade-in {
+  opacity: 0;
+}
+
+/* Focus glow effect */
+.focus-glow:focus {
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+}
