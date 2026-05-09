@@ -1,10 +1,10 @@
-version: '3.9'
-
 services:
   # PostgreSQL Database
   db:
     image: postgres:16-alpine
     container_name: chatapp_db
+    env_file:
+      - .env
     environment:
       POSTGRES_DB: ${DB_NAME:-chatdb}
       POSTGRES_USER: ${DB_USER:-chatuser}
@@ -15,7 +15,7 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-chatuser}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-chatuser} -d ${DB_NAME:-chatdb}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -47,10 +47,12 @@ services:
       context: .
       dockerfile: Backend/Dockerfile
     container_name: chatapp_backend
+    env_file:
+      - .env
     environment:
       # Django
       DEBUG: ${DEBUG:-False}
-      SECRET_KEY: ${SECRET_KEY}
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-dev-key-change-in-production}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
 
       # Database
@@ -74,7 +76,7 @@ services:
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-False}
 
       # JWT
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-${SECRET_KEY}}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-${SECRET_KEY:-django-insecure-dev-key-change-in-production}}
 
       # Environment
       ENVIRONMENT: ${ENVIRONMENT:-development}

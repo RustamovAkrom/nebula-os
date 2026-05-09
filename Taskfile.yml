@@ -1,0 +1,167 @@
+# Taskfile.yml
+version: '3'
+
+vars:
+  COMPOSE_FILE: docker-compose.yml
+  BACKEND_DIR: Backend
+  FRONTEND_DIR: Frontend
+
+tasks:
+  # Docker Compose commands
+  up:
+    desc: "Start all services"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} up -d
+      - task: ps
+    aliases: [start]
+
+  down:
+    desc: "Stop all services"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} down
+    aliases: [stop]
+
+  restart:
+    desc: "Restart all services"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} restart
+
+  logs:
+    desc: "View logs"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} logs -f
+
+  ps:
+    desc: "Show running containers"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} ps
+
+  build:
+    desc: "Build Docker images"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} build --no-cache
+
+  # Backend commands
+  migrate:
+    desc: "Run Django migrations"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec backend python manage.py migrate
+
+  makemigrations:
+    desc: "Create Django migrations"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec backend python manage.py makemigrations
+
+  test:
+    desc: "Run backend tests"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec backend python manage.py test
+
+  shell:
+    desc: "Open Django shell"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec backend python manage.py shell
+
+  createsuperuser:
+    desc: "Create Django superuser"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec backend python manage.py createsuperuser
+
+  backend:bash:
+    desc: "Access backend container bash"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec backend bash
+
+  backend:logs:
+    desc: "View backend logs only"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} logs backend -f
+
+  # Frontend commands
+  frontend:build:
+    desc: "Build frontend"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec frontend npm run build
+
+  frontend:bash:
+    desc: "Access frontend container shell"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec frontend sh
+
+  frontend:logs:
+    desc: "View frontend logs only"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} logs frontend -f
+
+  # Database commands
+  db:shell:
+    desc: "Access PostgreSQL shell"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} exec db psql -U chatuser -d chatdb
+
+  db:backup:
+    desc: "Backup database"
+    cmds:
+      - cmd: docker-compose -f {{.COMPOSE_FILE}} exec db pg_dump -U chatuser chatdb > backup_{{now | strftime "20060102_150405"}}.sql
+        platforms: [linux, darwin]
+      - cmd: docker-compose -f {{.COMPOSE_FILE}} exec db pg_dump -U chatuser chatdb > backup_$(Get-Date -Format "yyyyMMdd_HHmmss").sql
+        platforms: [windows]
+
+  # Utility commands
+  clean:
+    desc: "Remove all containers, volumes, images"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} down -v
+      - docker system prune -af
+      - echo "Cleanup completed!"
+
+  health:
+    desc: "Check service health"
+    cmds:
+      - echo "=== Container Status ==="
+      - docker-compose -f {{.COMPOSE_FILE}} ps
+      - echo ""
+      - echo "=== Backend Health ==="
+      - cmd: curl -s http://localhost:8000/api/health/ || echo "Backend not responding"
+        platforms: [linux, darwin]
+      - cmd: curl -s http://localhost:8000/api/health/ || echo "Backend not responding"
+        platforms: [windows]
+        ignore_error: true
+
+  # Development commands
+  dev:
+    desc: "Start in development mode with hot reload"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} up
+    aliases: [develop]
+
+  # Install dependencies
+  install:
+    desc: "Install all dependencies"
+    cmds:
+      - docker-compose -f {{.COMPOSE_FILE}} run --rm backend pip install -r requirements.txt
+      - docker-compose -f {{.COMPOSE_FILE}} run --rm frontend npm install
+
+  # Reset everything
+  reset:
+    desc: "Reset everything (danger!)"
+    cmds:
+      - task: clean
+      - task: build
+      - task: up
+      - task: migrate
+      - task: createsuperuser
+
+  # Status
+  status:
+    desc: "Show all service status"
+    cmds:
+      - task: ps
+      - echo ""
+      - task: health
+
+  # Default
+  default:
+    desc: "Show available commands"
+    cmds:
+      - task --list-all

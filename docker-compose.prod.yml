@@ -1,0 +1,189 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+    compress: "true"
+
+services:
+  traefik:
+    image: traefik:latest
+    container_name: chatapp_traefik
+    command:
+      - "--api.insecure=false"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+      - "--certificatesresolvers.le.acme.tlschallenge=true"
+      - "--certificatesresolvers.le.acme.email=${LETSENCRYPT_EMAIL:-admin@example.com}"
+      - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
+      - "--log.level=INFO"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - traefik_acme:/letsencrypt
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - traefik
+      - chatapp_network
+    restart: unless-stopped
+    logging:
+      <<: *default-logging
+
+  db:
+    image: postgres:16-alpine
+    container_name: chatapp_db
+    env_file:
+      - .env.prod
+    environment:
+      POSTGRES_DB: ${DB_NAME:-chatdb}
+      POSTGRES_USER: ${DB_USER:-chatuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-chatuser} -d ${DB_NAME:-chatdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chatapp_network
+    restart: unless-stopped
+    logging:
+      <<: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    container_name: chatapp_redis
+    command: redis-server --appendonly yes --appendfsync everysec
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chatapp_network
+    restart: unless-stopped
+    logging:
+      <<: *default-logging
+
+  backend:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: chatapp_backend
+    env_file:
+      - .env.prod
+    environment:
+      DEBUG: ${DEBUG:-False}
+      SECRET_KEY: ${SECRET_KEY:-please-change-this-secret-key}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DB_ENGINE: ${DB_ENGINE:-django.db.backends.postgresql}
+      DB_NAME: ${DB_NAME:-chatdb}
+      DB_USER: ${DB_USER:-chatuser}
+      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      DB_HOST: db
+      DB_PORT: ${DB_PORT:-5432}
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:80}
+      SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-True}
+      CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-True}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-True}
+      ENVIRONMENT: production
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    networks:
+      - traefik
+      - chatapp_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.chatapp-api.rule=Host(`${APP_HOST:-chatapp.local}`) && (PathPrefix(`/api`) || PathPrefix(`/ws`))"
+      - "traefik.http.routers.chatapp-api.entrypoints=websecure"
+      - "traefik.http.routers.chatapp-api.tls.certresolver=le"
+      - "traefik.http.services.chatapp-api.loadbalancer.server.port=8000"
+      - "traefik.docker.network=traefik"
+    restart: unless-stopped
+    logging:
+      <<: *default-logging
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+    container_name: chatapp_frontend
+    networks:
+      - traefik
+      - chatapp_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.chatapp.rule=Host(`${APP_HOST:-chatapp.local}`)"
+      - "traefik.http.routers.chatapp.entrypoints=websecure"
+      - "traefik.http.routers.chatapp.tls.certresolver=le"
+      - "traefik.http.services.chatapp.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik"
+    restart: unless-stopped
+    logging:
+      <<: *default-logging
+
+  tests:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: chatapp_tests
+    env_file:
+      - .env.prod
+    environment:
+      DEBUG: False
+      SECRET_KEY: ${SECRET_KEY:-please-change-this-secret-key}
+      DB_ENGINE: ${DB_ENGINE:-django.db.backends.postgresql}
+      DB_NAME: ${DB_NAME:-chatdb}
+      DB_USER: ${DB_USER:-chatuser}
+      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      DB_HOST: db
+      DB_PORT: ${DB_PORT:-5432}
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:80}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - chatapp_network
+    command: ["pytest"]
+    restart: "no"
+    logging:
+      <<: *default-logging
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  static_volume:
+    driver: local
+  media_volume:
+    driver: local
+  traefik_acme:
+    driver: local
+
+networks:
+  traefik:
+    driver: bridge
+  chatapp_network:
+    driver: bridge

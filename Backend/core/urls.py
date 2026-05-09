@@ -3,6 +3,7 @@ URL configuration for core project.
 """
 
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
@@ -15,8 +16,13 @@ from chat.views import (
 router = DefaultRouter()
 router.register(r'chats', ChatGroupViewSet, basename='chat-group')
 
+def health_check(request):
+    return JsonResponse({"status": "ok"}, status=200)
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("health", health_check),
+    path("health/", health_check),
 
     # Authentication endpoints
     path('api/auth/register/', RegisterView.as_view(), name='auth_register'),

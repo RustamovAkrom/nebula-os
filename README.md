@@ -1,4 +1,5 @@
 # 🌌 Galactic Chat - Real-time Messaging Application
+![](/assets/demo.png)
 
 A production-grade, full-stack chat application featuring real-time messaging, typing indicators, online/offline status, and a stunning galactic-minimalist UI.
 
@@ -39,6 +40,283 @@ A production-grade, full-stack chat application featuring real-time messaging, t
 - ✅ Production-ready settings
 - ✅ Health checks and monitoring
 - ✅ PostgreSQL + Redis in containers
+- ✅ Taskfile.yml automation for all operations
+
+---
+
+## �️ Prerequisites & Installation
+
+Before you begin, install these tools on your system. This project requires several technologies working together.
+
+### Required Software
+
+#### 1. **Docker & Docker Compose** (Essential)
+Docker runs the entire application in containers.
+
+**Windows:**
+```bash
+# Download and install Docker Desktop from:
+# https://www.docker.com/products/docker-desktop
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+# Update package index
+sudo apt update
+
+# Install Docker
+sudo apt install docker.io docker-compose-v2
+
+# Start Docker service
+sudo systemctl start docker
+sudo systemctl enable docker
+
+# Add user to docker group (optional, avoids sudo)
+sudo usermod -aG docker $USER
+# Logout and login again for group changes to take effect
+```
+
+**macOS:**
+```bash
+# Install Docker Desktop from:
+# https://www.docker.com/products/docker-desktop
+```
+
+**Verify Installation:**
+```bash
+docker --version
+docker compose version
+```
+
+#### 2. **Task** (Command Runner)
+Task automates all project operations through simple commands.
+
+**Windows (via Scoop):**
+```bash
+# Install Scoop first (if not installed)
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+irm get.scoop.sh | iex
+
+# Install Task
+scoop install task
+```
+
+**Windows (via Chocolatey):**
+```bash
+choco install go-task
+```
+
+**Linux:**
+```bash
+# Download binary
+curl -L https://github.com/go-task/task/releases/latest/download/task_linux_amd64.tar.gz | tar xz
+sudo mv task /usr/local/bin/
+
+# Or via package manager
+# Ubuntu/Debian
+sudo apt install task
+# Arch Linux
+sudo pacman -S go-task
+```
+
+**macOS:**
+```bash
+brew install go-task
+```
+
+**Verify Installation:**
+```bash
+task --version
+```
+
+#### 3. **Python 3.12+** (For Local Development)
+Python is needed if you want to run Django locally without Docker.
+
+**Windows:**
+```bash
+# Download from: https://www.python.org/downloads/
+# Make sure to check "Add Python to PATH" during installation
+```
+
+**Linux:**
+```bash
+# Ubuntu/Debian
+sudo apt update
+sudo apt install python3 python3-pip python3-venv
+
+# Verify
+python3 --version
+pip3 --version
+```
+
+**macOS:**
+```bash
+# Install via Homebrew
+brew install python
+
+# Or download from: https://www.python.org/downloads/
+```
+
+#### 4. **Node.js 18+** (For Local Frontend Development)
+Node.js is needed if you want to run the React frontend locally.
+
+**Windows:**
+```bash
+# Download from: https://nodejs.org/
+# LTS version recommended
+```
+
+**Linux:**
+```bash
+# Ubuntu/Debian
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Verify
+node --version
+npm --version
+```
+
+**macOS:**
+```bash
+brew install node
+```
+
+#### 5. **Git** (Version Control)
+Git is required to clone the repository.
+
+**Windows:**
+```bash
+# Download from: https://git-scm.com/downloads
+```
+
+**Linux:**
+```bash
+sudo apt install git
+```
+
+**macOS:**
+```bash
+# Usually pre-installed, or install via:
+brew install git
+```
+
+**Verify Installation:**
+```bash
+git --version
+```
+
+### Optional Tools
+
+#### **Visual Studio Code** (Recommended IDE)
+```bash
+# Download from: https://code.visualstudio.com/
+# Recommended extensions:
+# - Docker
+# - Python
+# - TypeScript Importer
+# - Go (for Task syntax highlighting)
+```
+
+#### **PostgreSQL Client** (For Direct Database Access)
+```bash
+# Windows: Download from postgresql.org
+# Linux: sudo apt install postgresql-client
+# macOS: brew install postgresql
+```
+
+### System Requirements
+
+- **RAM:** 4GB minimum, 8GB recommended
+- **Disk Space:** 5GB free space
+- **OS:** Windows 10+, macOS 10.15+, Ubuntu 18.04+
+- **CPU:** 2 cores minimum, 4 cores recommended
+
+### Quick Installation Check
+
+Run this command to verify all tools are installed:
+
+```bash
+# Check all required tools
+docker --version && docker compose version && task --version && python3 --version && node --version && git --version
+```
+
+---
+
+## �🚀 Quick Start with Taskfile
+
+All project operations are managed through `Taskfile.yml` for consistency and ease of use.
+
+### Prerequisites
+- Docker & Docker Compose
+- Task (install: `scoop install task` on Windows, or download from https://taskfile.dev/)
+
+### Launch Everything (3 Commands)
+
+```bash
+# 1. Clone and navigate
+cd "e:\Applications\ChatAPP - Portfolio"
+
+# 2. Configure environment (edit .env file)
+copy .env.example .env
+# Edit .env with your settings...
+
+# 3. Launch all services
+task up
+
+# 4. Initialize database
+task migrate
+task createsuperuser
+```
+
+**Access your app:**
+- 🌐 Frontend: http://localhost
+- 🔧 Admin Panel: http://localhost:8000/admin
+- 💾 Database UI: http://localhost:8080
+
+### Available Commands
+
+```bash
+# Core operations
+task up              # Start all services
+task down            # Stop all services
+task restart         # Restart all services
+task build           # Build Docker images
+task logs            # View all logs
+task ps              # Show running containers
+task status          # Show service status and health
+
+# Database operations
+task migrate         # Run Django migrations
+task makemigrations  # Create new migrations
+task createsuperuser # Create admin user
+task db:shell        # Access PostgreSQL shell
+task db:backup       # Backup database
+
+# Backend operations
+task test            # Run backend tests
+task shell           # Open Django shell
+task backend:bash    # Access backend container
+task backend:logs    # View backend logs only
+
+# Frontend operations
+task frontend:build  # Build frontend assets
+task frontend:bash   # Access frontend container
+task frontend:logs   # View frontend logs only
+
+# Development
+task dev             # Start in development mode (with logs)
+task install         # Install all dependencies
+
+# Maintenance
+task clean           # Remove containers, volumes, images
+task reset           # Reset everything (dangerous!)
+task health          # Check service health
+
+# Help
+task                 # Show all available commands
+task --list-all      # Detailed command list
+```
 
 ---
 
@@ -121,11 +399,11 @@ cp .env.example .env
 # Edit .env with your settings (change SECRET_KEY, passwords, etc)
 
 # 2. Start all services
-docker-compose up --build -d
+task up
 
 # 3. Initialize database
-docker-compose exec backend python manage.py migrate
-docker-compose exec backend python manage.py createsuperuser
+task migrate
+task createsuperuser
 ```
 
 **Access your app:**
@@ -372,20 +650,20 @@ taskkill /PID <PID> /F
 
 ### WebSocket Connection Failed
 
-1. Check backend is running: `docker-compose ps`
+1. Check backend is running: `task ps`
 2. Verify token is valid: Check browser console for auth errors
-3. Check CORS: `docker-compose logs backend | grep CORS`
+3. Check CORS: `task backend:logs | findstr CORS`
 
 ### Database Migration Errors
 
 ```bash
 # Reset migrations (WARNING: deletes data!)
-python manage.py migrate chat zero
-python manage.py migrate chat
+task shell
+# In shell: migrate chat zero, then migrate chat
 
 # Or create fresh database
-docker-compose down -v
-docker-compose up -d
+task clean
+task up
 ```
 
 ---
@@ -444,10 +722,10 @@ ChatAPP/
 ### One-Command Deployment
 
 ```bash
-docker-compose -f docker-compose.yml up --build -d
+task up
 
 # Verify all services
-docker-compose ps
+task ps
 ```
 
 ### Nginx with SSL (Let's Encrypt)
@@ -464,7 +742,7 @@ volumes:
   - /etc/letsencrypt/live/your-domain.com/:/etc/nginx/certs/
 
 # Restart services
-docker-compose restart frontend
+task restart
 ```
 
 ---
@@ -510,7 +788,7 @@ This project is provided as-is for educational and portfolio purposes.
 For issues or questions:
 1. Check [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) troubleshooting section
 2. Review API documentation in code comments
-3. Check Docker logs: `docker-compose logs -f`
+3. Check Docker logs: `task logs`
 
 ---
 

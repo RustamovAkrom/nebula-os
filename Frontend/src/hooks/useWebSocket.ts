@@ -5,7 +5,7 @@ export const useWebSocket = (groupId: number | null, onNewMessage: (msg: Message
     const [isConnected, setIsConnected] = useState(false);
     const [typingUsers, setTypingUsers] = useState<{ [key: number]: string }>({});
     const ws = useRef<WebSocket | null>(null);
-    const reconnectTimeout = useRef<NodeJS.Timeout | null>(null);
+    const reconnectTimeout = useRef<number | null>(null);
     const reconnectAttempts = useRef(0);
 
     const connect = useCallback(() => {

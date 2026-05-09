@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Message } from '../types/indexType';
+import type { Message } from '../types/indexType';
 
 export const useChat = (roomName: string | undefined) => {
     const [messages, setMessages] = useState<Message[]>([]);

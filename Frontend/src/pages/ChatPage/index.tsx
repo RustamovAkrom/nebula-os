@@ -21,7 +21,7 @@ const ChatPage: React.FC = () => {
 
     // Refs для оптимизации
     const isMounted = useRef(true);
-    const groupsInterval = useRef<NodeJS.Timeout>();
+    const groupsInterval = useRef<number | null>(null);
 
     // Мемоизация текущего пользователя
     const currentUser = useMemo(() => auth?.user || null, [auth?.user]);
@@ -103,16 +103,18 @@ const ChatPage: React.FC = () => {
     }, [loadMessages]);
 
     // Оптимизированные обработчики
-    const handleCreateGroup = useCallback(async (name: string, isPrivate: boolean, userIds?: number[]) => {
+    const handleCreateGroup = useCallback(async (name: string, isPrivate: boolean, userId?: number | number[]) => {
         try {
             const res = await api.post('chats/', { name, is_private: isPrivate });
 
-            if (userIds && userIds.length > 0) {
+            if (Array.isArray(userId) && userId.length > 0) {
                 await Promise.all(
-                    userIds.map(userId =>
-                        api.post(`chats/${res.data.id}/add_member/`, { user_id: userId })
-                    )
+                    userId.map(id => api.post(`chats/${res.data.id}/add_member/`, { user_id: id }))
                 );
+            }
+
+            if (typeof userId === 'number') {
+                await api.post(`chats/${res.data.id}/add_member/`, { user_id: userId });
             }
 
             await loadGroups();
@@ -223,7 +225,11 @@ const ChatPage: React.FC = () => {
             <CreateChatModal
                 isOpen={showUserSearch}
                 onClose={() => setShowUserSearch(false)}
-                onCreate={(_, __, userId) => userId && handleCreatePrivate(userId as number)}
+                onCreate={async (_, __, userId) => {
+                    if (typeof userId === 'number') {
+                        await handleCreatePrivate(userId);
+                    }
+                }}
                 users={availableUsers}
                 isPrivateMode
             />
