@@ -1,4 +1,4 @@
-# 🌌 Galactic Chat - Real-time Messaging Application
+# 🌌 (FULL-STACK) Galactic Chat - Real-time Messaging Application
 ![](/assets/demo.png)
 
 A production-grade, full-stack chat application featuring real-time messaging, typing indicators, online/offline status, and a stunning galactic-minimalist UI.
